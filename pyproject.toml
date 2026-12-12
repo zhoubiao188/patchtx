@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patchtx"
+version = "0.1.0"
+description = "Transactional patch applier for code-editing agents: anchor on content, reject on ties, all-or-nothing commit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "zhoubiao188" }]
+keywords = ["llm", "agent", "patch", "code-editing", "reliability"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["patchtx"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
