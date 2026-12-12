@@ -3,24 +3,45 @@
 from __future__ import annotations
 
 import difflib
+import unicodedata
 
 from patchtx.model import Level, Plan, Result
 
 
+def _width(text: str) -> int:
+    """中文按两列算。不这么算，表格在终端里必然错位。"""
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
+
+
+def _pad(text: str, width: int, right: bool = False) -> str:
+    gap = max(0, width - _width(text))
+    return (" " * gap + text) if right else (text + " " * gap)
+
+
 def render_plan(plan: Plan) -> str:
-    rows = []
-    head = f"{'#':>2}  {'路径':<28}{'手法':<9}{'相似度':>7}{'行区间':>12}  {'状态':<10}说明"
-    rows.append(head)
-    rows.append("-" * len(head))
+    cols = [(4, "#", True), (26, "路径", False), (8, "手法", False), (7, "相似度", True),
+            (9, "行区间", True), (10, "状态", False)]
+    head = "  ".join(_pad(name, w, r) for w, name, r in cols) + "  说明"
+    rule = "-" * _width(head)
+    rows = [head, rule]
     for i, res in enumerate(plan.resolutions, 1):
         span = f"{res.start + 1}-{res.end}" if res.start >= 0 else "-"
         rows.append(
-            f"{i:>2}  {res.edit.path:<28}{res.strategy:<9}{res.score:>7.2f}{span:>12}  "
-            f"{res.status:<10}{res.message}"
+            "  ".join(
+                [
+                    _pad(str(i), 4, True),
+                    _pad(res.edit.path, 26),
+                    _pad(res.strategy, 8),
+                    _pad(f"{res.score:.2f}", 7, True),
+                    _pad(span, 9, True),
+                    _pad(res.status, 10),
+                ]
+            )
+            + "  "
+            + res.message
         )
-    verdict = "可以落盘" if plan.ok else "拒绝（磁盘未改动）"
-    rows.append("-" * len(head))
-    rows.append(f"结论：{verdict}")
+    rows.append(rule)
+    rows.append("结论：" + ("可以落盘" if plan.ok else "拒绝（磁盘未改动）"))
     for f in plan.findings:
         rows.append(f"  {f}")
     return "\n".join(rows)
